@@ -1,5 +1,5 @@
 // Storybook mock for lib/api.ts — fixture-backed, no network.
-import type { Order, StoreSettings, TodayMenu } from "../lib/types";
+import type { Order, StoreSettings, TodayMenu } from "../types";
 
 let orders: Order[] = [];
 let settings: StoreSettings = {

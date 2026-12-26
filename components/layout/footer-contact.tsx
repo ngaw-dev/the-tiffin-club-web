@@ -22,7 +22,7 @@ export function FooterContact() {
           <li>Last order: {contact.orderCutoffTime}</li>
           <li>
             <a
-              href={contact.pickupMapUrl}
+              href={contact.pickupMapUrl ?? undefined}
               className="mt-2 inline-block rounded-lg underline-offset-4 hover:underline"
               target="_blank"
             >

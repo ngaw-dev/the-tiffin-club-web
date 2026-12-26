@@ -1,26 +1,48 @@
 # syntax=docker/dockerfile:1
 
 # ---------- deps ----------
+# Shared dependency layer, cached until package.json/lock/workspace change
 FROM node:24-alpine AS deps
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
+# pnpm-workspace.yaml must be present: it carries the allowBuilds policy
+# (esbuild) that pnpm 12 enforces even with --frozen-lockfile.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN corepack enable && pnpm install --frozen-lockfile
 
 # ---------- dev ----------
+# `docker compose --profile dev up dev` — bind-mount friendly, hot reload
 FROM node:24-alpine AS dev
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# File watching inside containers requires polling.
+# The `dev` script is bare `next dev` (host orchestrator runs outside).
 ENV WATCHPACK_POLLING=true
-CMD ["npm", "run", "dev:server"]
+RUN corepack enable
+CMD ["pnpm", "run", "dev"]
 
 # ---------- builder ----------
 FROM node:24-alpine AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+# NEXT_PUBLIC_* vars are inlined into the client bundle at build time;
+# compose passes them as build args from .env.
+ARG NEXT_PUBLIC_API_BASE_URL
+ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+ARG NEXT_PUBLIC_CLERK_SIGN_IN_URL
+ARG NEXT_PUBLIC_CLERK_SIGN_UP_URL
+ARG NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL
+ARG NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL
+ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL \
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY \
+    NEXT_PUBLIC_CLERK_SIGN_IN_URL=$NEXT_PUBLIC_CLERK_SIGN_IN_URL \
+    NEXT_PUBLIC_CLERK_SIGN_UP_URL=$NEXT_PUBLIC_CLERK_SIGN_UP_URL \
+    NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL=$NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL \
+    NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL=$NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build:server
+# Emits .next/standalone (output: "standalone" in next.config.ts).
+RUN corepack enable && pnpm run build
 
 # ---------- runner ----------
 FROM node:24-alpine AS runner
@@ -30,6 +52,7 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0
 RUN addgroup --system --gid 1001 nodejs \
  && adduser --system --uid 1001 nextjs
+# standalone output excludes these two; they must be copied in manually
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static

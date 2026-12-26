@@ -1,3 +1,4 @@
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
@@ -26,12 +27,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-background font-sans text-foreground">
-        <Providers>
+        <ClerkProvider>
+          <Providers>
           <SiteHeader />
           <main className="flex-1">{children}</main>
           <SiteFooter />
           <Devtools />
-        </Providers>
+          </Providers>
+        </ClerkProvider>
       </body>
     </html>
   );

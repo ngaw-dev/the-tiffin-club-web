@@ -1,5 +1,5 @@
 // Storybook mock for lib/account.ts — fixture-backed, no network, no Clerk.
-import type { Order } from "../lib/types";
+import type { Order } from "../types";
 
 let myOrders: Order[] = [];
 

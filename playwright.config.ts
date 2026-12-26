@@ -43,6 +43,6 @@ export default defineConfig({
       // Inherit the surrounding environment (incl. NEXT_PUBLIC_API_BASE_URL
       // and Clerk keys) so the app under test is configured like local dev.
       ...process.env,
-    },
+    } as { [key: string]: string },
   },
 });

@@ -33,7 +33,7 @@ for (const fulfilment of ["pickup", "delivery"] as const) {
     const problems = capturePageErrors(page);
     seedFaker(test.info().title);
     await injectSimulatedTime(page);
-    const settings = await getSettings(page);
+    const settings = (await getSettings(page))!;
 
     // Build the Tiffin: the Main Meal
     await page.goto("/");

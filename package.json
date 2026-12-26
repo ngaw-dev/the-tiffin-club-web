@@ -17,7 +17,9 @@
     "dev:logs": "docker compose --profile dev logs -f dev",
     "dev:down": "docker compose --profile dev down --remove-orphans",
     "build:docker": "docker compose build web && docker compose up -d web",
-    "start:docker": "docker compose up -d web"
+    "start:docker": "docker compose up -d web",
+    "dev:server": "next dev",
+    "build:server": "next build"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.10.0",
@@ -66,5 +68,6 @@
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vite": "^7.1.9"
-  }
+  },
+  "packageManager": "pnpm@12.26.0"
 }
