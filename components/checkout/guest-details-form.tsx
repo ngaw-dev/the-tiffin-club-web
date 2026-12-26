@@ -3,13 +3,6 @@
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { AddressAutocomplete } from "@/components/checkout/address-autocomplete";
 import { googleMapsEnabled } from "@/lib/google-maps";
 
@@ -120,17 +113,23 @@ export function GuestDetailsForm({
 
       {fulfilment === "delivery" && (
         <div className="mt-4 grid gap-4">
-          <Field label="Delivery address" required htmlFor="address" error={fieldErrors?.address}>
+          <Field
+            label="Delivery address"
+            required
+            htmlFor="address"
+            hint="Start typing — we'll match your suburb from the address."
+            error={fieldErrors?.address || fieldErrors?.suburb}
+          >
             {googleMapsEnabled() ? (
               <AddressAutocomplete
                 id="address"
                 value={form.address}
-                onChange={(v) => onChange("address", v)}
-                onSuburb={(s) => {
-                  if (s) onChange("suburb", s);
+                onChange={(v) => {
+                  onChange("address", v);
+                  onChange("suburb", ""); // reset; re-derived on place selection
                 }}
-                deliverySuburbs={deliverySuburbs}
-                error={fieldErrors?.address}
+                onSuburb={(s) => onChange("suburb", s ?? "")}
+                error={fieldErrors?.address || fieldErrors?.suburb}
               />
             ) : (
               <Textarea
@@ -142,24 +141,6 @@ export function GuestDetailsForm({
                 onChange={(e) => onChange("address", e.target.value)}
               />
             )}
-          </Field>
-          <Field label="Suburb" required htmlFor="suburb" error={fieldErrors?.suburb}>
-            <Select
-              required
-              value={form.suburb || undefined}
-              onValueChange={(v) => onChange("suburb", v)}
-            >
-              <SelectTrigger id="suburb" className="mt-1.5 min-h-11 w-full rounded-lg px-3.5">
-                <SelectValue placeholder="Choose your suburb" />
-              </SelectTrigger>
-              <SelectContent>
-                {deliverySuburbs.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </Field>
         </div>
       )}

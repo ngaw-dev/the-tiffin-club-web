@@ -21,17 +21,20 @@ export function loadGoogleMaps(): Promise<typeof google | null> {
   if (loader) return loader;
 
   loader = new Promise((resolve) => {
-    if (window.google?.maps) {
+    if (window.google?.maps?.places) {
       resolve(window.google);
       return;
     }
+    // Google requires a callback when loading=async: the script's `load`
+    // event fires before the API (and its libraries) are initialized.
+    const callback = "__googleMapsInitialized";
+    (window as unknown as Record<string, unknown>)[callback] = () => {
+      resolve(window.google?.maps?.places ? window.google : null);
+    };
     const script = document.createElement("script");
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(API_KEY)}&libraries=places&loading=async`;
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(API_KEY)}&libraries=places&v=weekly&loading=async&callback=${callback}`;
     script.async = true;
     script.addEventListener("error", () => resolve(null));
-    script.addEventListener("load", () =>
-      resolve(window.google?.maps ? window.google : null),
-    );
     document.head.appendChild(script);
   });
   return loader;
