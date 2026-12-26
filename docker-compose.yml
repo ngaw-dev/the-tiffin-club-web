@@ -1,0 +1,44 @@
+# Per-project Next.js stack — prod `web` + profile-gated `dev`.
+# Based on ~/docker/docker/nextjs/docker-compose.yml.
+#
+# Prereqs:
+#   - next.config.ts sets output: "standalone" and allowedDevOrigins for the dev host
+#   - APP_PORT/APP_DEV_PORT in .env (see .env.docker.example)
+#
+# Usage:
+#   docker compose up -d --build             # prod (standalone)
+#   docker compose --profile dev up -d dev   # dev server with hot reload
+
+services:
+  web:
+    build:
+      context: .
+      target: runner
+    ports:
+      - "127.0.0.1:${APP_PORT}:3000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:3000/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  dev:
+    profiles: ["dev"]
+    build:
+      context: .
+      target: dev
+    ports:
+      - "127.0.0.1:${APP_DEV_PORT}:3000"
+    environment:
+      NEXT_TELEMETRY_DISABLED: "1"
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - .:/app
+      - dev_node_modules:/app/node_modules
+      - dev_next_cache:/app/.next
+
+volumes:
+  dev_node_modules:
+  dev_next_cache:
