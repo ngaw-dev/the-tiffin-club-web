@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getOrder, getSettings, lookupOrder } from "@/lib/api";
+import { getOrder, getSettings, getTodayMenu, lookupOrder } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
 import { getMyOrders } from "@/lib/account";
 import { todayOrders } from "@/lib/order-store";
@@ -84,6 +84,15 @@ function OrderClient() {
 
   const settingsQuery = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const cutoffTime = settingsQuery.data?.order_cutoff_time ?? null;
+  // Today's menu names let the docket label which lines are extras; orders
+  // from past days simply show unlabelled lines.
+  const menuQuery = useQuery({ queryKey: ["menu", "today"], queryFn: getTodayMenu });
+  const todayMenu = menuQuery.data
+    ? {
+        mainName: menuQuery.data.main?.name ?? null,
+        extraNames: menuQuery.data.extras.map((e) => e.name),
+      }
+    : null;
   const orders = ordersQuery.data ?? [];
 
   const accountOrders = myOrdersQuery.data ?? [];
@@ -268,6 +277,7 @@ function OrderClient() {
             storePhone={settingsQuery.data?.store_phone ?? null}
             pickupAddress={settingsQuery.data?.pickup_address ?? null}
             pickupMapUrl={settingsQuery.data?.pickup_map_url ?? null}
+            todayMenu={todayMenu}
             onCancel={() => setCancelToken(selected.manage_token)}
             className=""
           />

@@ -40,6 +40,7 @@ export function OrderCard({
   storePhone = null,
   pickupAddress = null,
   pickupMapUrl = null,
+  todayMenu = null,
   onCancel,
   className = "mt-8",
 }: {
@@ -48,6 +49,8 @@ export function OrderCard({
   storePhone?: string | null;
   pickupAddress?: string | null;
   pickupMapUrl?: string | null;
+  /** Today's menu (main + extras), used to label docket lines as extras. */
+  todayMenu?: { mainName: string | null; extraNames: string[] } | null;
   onCancel?: () => void;
   className?: string;
 }) {
@@ -122,15 +125,22 @@ export function OrderCard({
         ) : null}
       </dl>
 
+      {/* Docket lines: the main meal first, extras labelled below it. */}
       <ul className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
-        {order.items.map((it, i) => (
-          <li key={i} className="flex justify-between gap-3">
-            <span className="min-w-0 break-words">
-              {it.quantity} × {it.name}
-            </span>
-            <span className="ttc-num shrink-0">{formatMoney(it.unit_price * it.quantity)}</span>
-          </li>
-        ))}
+        {order.items.map((it, i) => {
+          const isMain = it.name === todayMenu?.mainName;
+          const isExtra =
+            !isMain && todayMenu?.extraNames.some((n) => n === it.name);
+          return (
+            <li key={i} className="flex justify-between gap-3">
+              <span className="min-w-0 break-words">
+                {it.quantity} × {it.name}
+                {isExtra && <span className="ml-2 text-xs text-muted-foreground">(extra)</span>}
+              </span>
+              <span className="ttc-num shrink-0">{formatMoney(it.unit_price * it.quantity)}</span>
+            </li>
+          );
+        })}
       </ul>
       <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-border pt-4">
         <span className="min-w-0 font-display text-lg">Total (pay in person)</span>
