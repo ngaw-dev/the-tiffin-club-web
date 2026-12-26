@@ -3,6 +3,13 @@
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { AddressAutocomplete } from "@/components/checkout/address-autocomplete";
 import { googleMapsEnabled } from "@/lib/google-maps";
 
@@ -117,7 +124,7 @@ export function GuestDetailsForm({
             label="Delivery address"
             required
             htmlFor="address"
-            hint="Start typing — we'll match your suburb from the address."
+            hint="Start typing — pick a suggestion to auto-fill."
             error={fieldErrors?.address || fieldErrors?.suburb}
           >
             {googleMapsEnabled() ? (
@@ -142,6 +149,37 @@ export function GuestDetailsForm({
               />
             )}
           </Field>
+          {/* Fallback for manually typed addresses (no suburb derived). */}
+          {(!googleMapsEnabled() || !form.suburb) && (
+            <Field
+              label="Suburb"
+              required
+              htmlFor="suburb"
+              error={fieldErrors?.suburb}
+              hint={
+                googleMapsEnabled()
+                  ? "We couldn't detect it from your address — please pick it."
+                  : undefined
+              }
+            >
+              <Select
+                required
+                value={form.suburb || undefined}
+                onValueChange={(v) => onChange("suburb", v)}
+              >
+                <SelectTrigger id="suburb" className="mt-1.5 min-h-11 w-full rounded-lg px-3.5">
+                  <SelectValue placeholder="Choose your suburb" />
+                </SelectTrigger>
+                <SelectContent>
+                  {deliverySuburbs.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {s}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          )}
         </div>
       )}
     </section>
