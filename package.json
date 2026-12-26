@@ -57,6 +57,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-devtools": "^0.10.14",
     "@tanstack/react-query-devtools": "^5.107.1",
+    "@types/google.maps": "^3.67.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

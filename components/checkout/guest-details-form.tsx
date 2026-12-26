@@ -1,8 +1,8 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -10,6 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { AddressAutocomplete } from "@/components/checkout/address-autocomplete";
+import { googleMapsEnabled } from "@/lib/google-maps";
 
 /** Guest details captured at checkout. */
 export interface CheckoutForm {
@@ -119,14 +121,27 @@ export function GuestDetailsForm({
       {fulfilment === "delivery" && (
         <div className="mt-4 grid gap-4">
           <Field label="Delivery address" required htmlFor="address" error={fieldErrors?.address}>
-            <Textarea
-              id="address"
-              required
-              rows={2}
-              className="mt-1.5 min-h-11 rounded-lg px-3.5 resize-y"
-              value={form.address}
-              onChange={(e) => onChange("address", e.target.value)}
-            />
+            {googleMapsEnabled() ? (
+              <AddressAutocomplete
+                id="address"
+                value={form.address}
+                onChange={(v) => onChange("address", v)}
+                onSuburb={(s) => {
+                  if (s) onChange("suburb", s);
+                }}
+                deliverySuburbs={deliverySuburbs}
+                error={fieldErrors?.address}
+              />
+            ) : (
+              <Textarea
+                id="address"
+                required
+                rows={2}
+                className="mt-1.5 min-h-11 rounded-lg px-3.5 resize-y"
+                value={form.address}
+                onChange={(e) => onChange("address", e.target.value)}
+              />
+            )}
           </Field>
           <Field label="Suburb" required htmlFor="suburb" error={fieldErrors?.suburb}>
             <Select
