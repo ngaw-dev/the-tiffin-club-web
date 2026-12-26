@@ -24,16 +24,12 @@ export function AddressAutocomplete({
   onSuburb: (suburb: string | null) => void;
   error?: string;
 }) {
-  const [suggestions, setSuggestions] = useState<
-    { text: string; placeId: string }[]
-  >([]);
+  const [suggestions, setSuggestions] = useState<{ text: string; placeId: string }[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [ready, setReady] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const sessionRef = useRef<google.maps.places.AutocompleteSessionToken | null>(
-    null,
-  );
+  const sessionRef = useRef<google.maps.places.AutocompleteSessionToken | null>(null);
   const fetchSeq = useRef(0);
 
   useEffect(() => {
@@ -50,23 +46,21 @@ export function AddressAutocomplete({
       return;
     }
     const seq = ++fetchSeq.current;
-    const { AutocompleteSuggestion, AutocompleteSessionToken } =
-      window.google!.maps.places;
+    const { AutocompleteSuggestion, AutocompleteSessionToken } = window.google!.maps.places;
     sessionRef.current ??= new AutocompleteSessionToken();
     try {
-      const { suggestions: preds } =
-        await AutocompleteSuggestion.fetchAutocompleteSuggestions({
-          input,
-          includedRegionCodes: ["nz"],
-          // Wellington region (approx. bounds).
-          locationRestriction: {
-            north: -40.9,
-            south: -41.5,
-            east: 175.5,
-            west: 174.6,
-          },
-          sessionToken: sessionRef.current,
-        });
+      const { suggestions: preds } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({
+        input,
+        includedRegionCodes: ["nz"],
+        // Wellington region (approx. bounds).
+        locationRestriction: {
+          north: -40.9,
+          south: -41.5,
+          east: 175.5,
+          west: 174.6,
+        },
+        sessionToken: sessionRef.current,
+      });
       if (seq !== fetchSeq.current) return; // stale response
       const items = preds
         .map((p) => p.placePrediction)

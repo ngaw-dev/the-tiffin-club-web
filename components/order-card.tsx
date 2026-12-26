@@ -129,8 +129,7 @@ export function OrderCard({
       <ul className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
         {order.items.map((it, i) => {
           const isMain = it.name === todayMenu?.mainName;
-          const isExtra =
-            !isMain && todayMenu?.extraNames.some((n) => n === it.name);
+          const isExtra = !isMain && todayMenu?.extraNames.some((n) => n === it.name);
           return (
             <li key={i} className="flex justify-between gap-3">
               <span className="min-w-0 break-words">

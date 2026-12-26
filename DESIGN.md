@@ -22,19 +22,19 @@ above zero so no neutral reads grey-blue). shadcn CSS variables live in
 `app/globals.css`; a matching Hallmark token set (paper/ink scale, type ramp,
 spacing, easings) lives in `app/tokens.css`.
 
-| Token                             | Light (`oklch`)             | Dark (`oklch`)              | Usage                          |
-| --------------------------------- | --------------------------- | --------------------------- | ------------------------------ |
-| `--background` / `--foreground`   | `97.3% 0.008 85` / `24% 0.012 70` | `17% 0.008 70` / `91% 0.012 80` | Page (warm cream paper / ink) |
-| `--card`                          | `99% 0.003 85`              | `20% 0.01 70`               | Card surfaces                  |
-| `--primary`                       | terracotta `55% 0.14 35`    | brighter `66% 0.14 40`      | CTAs, active states, brand     |
-| `--primary-foreground`            | warm white `98% 0.004 85`   | ink `24% 0.012 70`          | Text on primary                |
-| `--secondary`                     | cream `94.6% 0.011 85`      | `23% 0.012 70`              | Secondary buttons, chips       |
-| `--muted` / `--muted-foreground`  | `93% 0.012 85` / `46% 0.02 75` | `23% 0.012 70` / `70% 0.02 70` | Muted chrome, captions     |
-| `--accent` (veg)                  | green `48% 0.07 170`        | `65% 0.09 170`              | Veg dots, "open now"           |
-| `--destructive`                   | red `48% 0.19 27`           | `62% 0.19 25`               | Cancelled, errors, non-veg dot |
-| `--border` / `--input`            | `88% 0.008 85` / ink 16%    | foreground 14% / 18%        | Rules and inputs               |
-| `--ring`                          | = `--primary`               | = dark `--primary`          | Focus rings                    |
-| `--radius`                        | `0.5rem`                    | —                           | Base radius (sm/md/lg derived) |
+| Token                            | Light (`oklch`)                   | Dark (`oklch`)                  | Usage                          |
+| -------------------------------- | --------------------------------- | ------------------------------- | ------------------------------ |
+| `--background` / `--foreground`  | `97.3% 0.008 85` / `24% 0.012 70` | `17% 0.008 70` / `91% 0.012 80` | Page (warm cream paper / ink)  |
+| `--card`                         | `99% 0.003 85`                    | `20% 0.01 70`                   | Card surfaces                  |
+| `--primary`                      | terracotta `55% 0.14 35`          | brighter `66% 0.14 40`          | CTAs, active states, brand     |
+| `--primary-foreground`           | warm white `98% 0.004 85`         | ink `24% 0.012 70`              | Text on primary                |
+| `--secondary`                    | cream `94.6% 0.011 85`            | `23% 0.012 70`                  | Secondary buttons, chips       |
+| `--muted` / `--muted-foreground` | `93% 0.012 85` / `46% 0.02 75`    | `23% 0.012 70` / `70% 0.02 70`  | Muted chrome, captions         |
+| `--accent` (veg)                 | green `48% 0.07 170`              | `65% 0.09 170`                  | Veg dots, "open now"           |
+| `--destructive`                  | red `48% 0.19 27`                 | `62% 0.19 25`                   | Cancelled, errors, non-veg dot |
+| `--border` / `--input`           | `88% 0.008 85` / ink 16%          | foreground 14% / 18%            | Rules and inputs               |
+| `--ring`                         | = `--primary`                     | = dark `--primary`              | Focus rings                    |
+| `--radius`                       | `0.5rem`                          | —                               | Base radius (sm/md/lg derived) |
 
 Extra Hallmark utilities in `app/tokens.css`: `--color-paper/-2/-3`,
 `--color-ink/-2`, `--color-muted`, `--color-rule`, `--color-accent(-ink)`,
@@ -106,17 +106,17 @@ shell), `cancel-order-dialog`, `order-store` (localStorage token memory).
 
 ## Decision Log
 
-| Date       | Decision                                                                                                                                                                  | Rationale                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 2026-11-14 | Initialized DESIGN.md from `globals.css` baseline                                                                                                                         | Retroactive codification                                                                    |
-| 2026-11-14 | Primary palette: warm orange                                                                                                                                              | Appetite appeal, energy; green reserved for veg                                             |
-| 2026-11-14 | On-demand ordering only, no subscriptions                                                                                                                                 | Product scope decision                                                                      |
-| 2026-11-14 | shadcn/ui + @shadcnblocks premium blocks as component source of truth                                                                                                     | Consistency, speed, premium quality                                                         |
-| 2026-11-14 | Single-page home: menu + cart + checkout in Sheet, order lookup via dialog; axios client unwrapping API envelope                                                          | api.md is guest-first; one page covers the whole storefront                                 |
-| 2026-11-14 | Warm-orange `oklch` tokens in `globals.css` (light+dark), `.75rem` radius                                                                                                 | Implements the palette decision as shadcn CSS variables                                     |
-| 2026-11-15 | Guest order memory: today's manage tokens in localStorage (`lib/order-store.ts`); `/order` page fetches orders live by token (URL token as fallback)                      | Guests lost orders on refresh/close; server stays source of truth, no cached PII            |
-| 2026-11-15 | Cancellation is a demoted text link + confirmation dialog, hidden past cutoff/expiry                                                                                      | Prevent accidental one-click cancels                                                        |
-| 2026-11-15 | Find-order modal removed; header "My order" links to `/order`, manual token+contact lookup lives on that page                                                             | Modals lose state and aren't shareable; one home for order management                       |
-| 2026-11-15 | Global pointer-cursor rule in `globals.css` (`button:not(:disabled)`, `[role=button]`, `select`, `summary`, `label[for]`); disabled stays default                         | Tailwind v4 reset defaults buttons to `cursor: default`; one rule beats per-element classes |
-| 2026-11-15 | All raw form controls/buttons replaced with shadcn primitives (Input, Textarea, Select, Button, Label, Card, Accordion); `min-h-11` overrides preserve 44px touch targets | Skill mandate: never hand-roll primitives shadcn provides; a11y tap-target floor kept       |
+| Date       | Decision                                                                                                                                                                                                                                 | Rationale                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 2026-11-14 | Initialized DESIGN.md from `globals.css` baseline                                                                                                                                                                                        | Retroactive codification                                                                    |
+| 2026-11-14 | Primary palette: warm orange                                                                                                                                                                                                             | Appetite appeal, energy; green reserved for veg                                             |
+| 2026-11-14 | On-demand ordering only, no subscriptions                                                                                                                                                                                                | Product scope decision                                                                      |
+| 2026-11-14 | shadcn/ui + @shadcnblocks premium blocks as component source of truth                                                                                                                                                                    | Consistency, speed, premium quality                                                         |
+| 2026-11-14 | Single-page home: menu + cart + checkout in Sheet, order lookup via dialog; axios client unwrapping API envelope                                                                                                                         | api.md is guest-first; one page covers the whole storefront                                 |
+| 2026-11-14 | Warm-orange `oklch` tokens in `globals.css` (light+dark), `.75rem` radius                                                                                                                                                                | Implements the palette decision as shadcn CSS variables                                     |
+| 2026-11-15 | Guest order memory: today's manage tokens in localStorage (`lib/order-store.ts`); `/order` page fetches orders live by token (URL token as fallback)                                                                                     | Guests lost orders on refresh/close; server stays source of truth, no cached PII            |
+| 2026-11-15 | Cancellation is a demoted text link + confirmation dialog, hidden past cutoff/expiry                                                                                                                                                     | Prevent accidental one-click cancels                                                        |
+| 2026-11-15 | Find-order modal removed; header "My order" links to `/order`, manual token+contact lookup lives on that page                                                                                                                            | Modals lose state and aren't shareable; one home for order management                       |
+| 2026-11-15 | Global pointer-cursor rule in `globals.css` (`button:not(:disabled)`, `[role=button]`, `select`, `summary`, `label[for]`); disabled stays default                                                                                        | Tailwind v4 reset defaults buttons to `cursor: default`; one rule beats per-element classes |
+| 2026-11-15 | All raw form controls/buttons replaced with shadcn primitives (Input, Textarea, Select, Button, Label, Card, Accordion); `min-h-11` overrides preserve 44px touch targets                                                                | Skill mandate: never hand-roll primitives shadcn provides; a11y tap-target floor kept       |
 | 2026-11-21 | Hallmark "Counter" redesign: warm-cream paper + terracotta palette, Fraunces display / Inter body, `oklch` tokens in `globals.css` + Hallmark token block in `app/tokens.css`, dark palette via `.dark` role mapping, `--radius: 0.5rem` | Replaces the 2026-11-14 orange/`#EA580C` baseline; editorial warmth kept appetite-friendly  |
